@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - Nivor Social</title>
+    <!-- Tailwind CSS v3.x vía CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Iconos de FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #121212;
+            --secondary: #1e1e1e;
+            --accent: #00b7ff;
+            --text-primary: #ffffff;
+            --text-secondary: #a8a8a8;
+            --card-bg: #1a1a1a;
+            --border-color: #2f2f2f;
+        }
+        
+        :root[data-theme="light"] {
+            --primary: #ffffff;
+            --secondary: #f8f9fa;
+            --accent: #00aeff;
+            --text-primary: #121212;
+            --text-secondary: #5e5e5e;
+            --card-bg: #f1f1f1;
+            --border-color: #e0e0e0;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(45deg, var(--accent), #00b7ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .post-card {
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+        }
+        
+        .post-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .action-button {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 0;
+            transition: all 0.2s ease;
+        }
+        
+        .action-button:hover {
+            transform: scale(1.1);
+        }
+        
+        .action-button i {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        /* Barra de navegación inferior */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--secondary);
+            border-top: 1px solid var(--border-color);
+            z-index: 100;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Botones con efecto moderno */
+        .modern-button {
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            border: none;
+            border-radius: 30px;
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(255, 0, 80, 0.3);
+        }
+        
+        .modern-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 0, 80, 0.4);
+        }
+        
+        /* Inputs modernos */
+        .modern-input {
+            background: var(--secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 12px;
+            padding: 14px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .modern-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(255, 0, 80, 0.2);
+        }
+        
+        /* Modal moderno */
+        .modern-modal {
+            background: var(--secondary);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Toggle de tema */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: var(--secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 5px;
+            display: flex;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+        
+        .theme-option {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .theme-option.active {
+            background: var(--accent);
+            color: white;
+        }
+        
+        /* Botón de acción circular para la barra de navegación */
+        .nav-action-button {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+        
+        .nav-action-button.active {
+            color: var(--accent);
+        }
+        
+        .nav-action-button .icon-container {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-bottom: 4px;
+        }
+        
+        .nav-action-button.active .icon-container {
+            background: rgba(255, 0, 80, 0.1);
+        }
+        
+        .nav-action-button .label {
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        /* Estilos para perfil */
+        .profile-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 15px;
+            border: 3px solid var(--accent);
+        }
+        
+        .profile-stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .profile-actions {
+            padding: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        @media (min-width: 768px) {
+            #postsContainer {
+                max-width: 600px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+            
+            .post-card {
+                max-width: 100%;
+                margin-left: auto;
+                margin-right: auto;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            #postsContainer {
+                max-width: 700px;
+            }
+        }
+
+        /* Estilo para reducir el tamaño del avatar en las publicaciones */
+        .post-card .flex.items-center.mb-4 img {
+            width: 32px !important;
+            height: 32px !important;
+        }
+
+        /* Ajustar el margen para mantener la proporción */
+        .post-card .flex.items-center.mb-4 > div {
+            margin-left: 12px;
+        }
+
+        /* Reducir también el tamaño del texto del nombre de usuario */
+        .post-card .font-semibold {
+            font-size: 14px;
+        }
+    </style>
+    <!-- Firebase App (el core de Firebase) -->
+    <script type="module">
+        // Importar funciones de Firebase
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+
+        // Tu configuración de Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyCgQCQldNnrgdTPjG-Ev8IQJQDQvtcLpBk",
+            authDomain: "socialnivor.firebaseapp.com",
+            projectId: "socialnivor",
+            storageBucket: "socialnivor.firebasestorage.app",
+            messagingSenderId: "849800633649",
+            appId: "1:849800633649:web:208ee881f92b2b2c8ae410",
+            measurementId: "G-SC32HLZ66V"
+        };
+
+        // Inicializar Firebase
+        const app = initializeApp(firebaseConfig);
+        // Inicializar Realtime Database
+        const database = getDatabase(app);
+        // Inicializar Authentication
+        const auth = getAuth(app);
+
+        // Referencia a la colección de posts
+        const postsRef = ref(database, 'posts');
+        // Referencia a la colección de usuarios
+        const usersRef = ref(database, 'users');
+
+        // Variables globales
+        let currentUser = null;
+
+        // Inicializar aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            // Verificar estado de autenticación
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    // Usuario ha iniciado sesión
+                    currentUser = user;
+                    loadUserProfile(user.uid);
+                    loadUserPosts(user.uid);
+                } else {
+                    // Usuario no ha iniciado sesión, redirigir a login
+                    window.location.href = 'login.html';
+                }
+            });
+            
+            // Aplicar tema guardado si existe
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            toggleTheme(savedTheme);
+        });
+
+        // Función para cargar perfil de usuario
+        function loadUserProfile(userId) {
+            const userRef = ref(database, `users/${userId}`);
+            
+            onValue(userRef, (snapshot) => {
+                const userData = snapshot.val();
+                if (userData) {
+                    // Actualizar información del perfil
+                    document.getElementById('profileName').textContent = userData.displayName || 'Usuario';
+                    document.getElementById('profileBio').textContent = userData.bio || 'Sin biografía';
+                    
+                    if (userData.profileImage) {
+                        document.getElementById('profileAvatar').src = userData.profileImage;
+                    }
+                    
+                    // Actualizar estadísticas (ejemplo)
+                    document.getElementById('postCount').textContent = userData.postCount || '0';
+                    document.getElementById('followerCount').textContent = userData.followers || '0';
+                    document.getElementById('followingCount').textContent = userData.following || '0';
+                }
+            });
+        }
+
+        // Función para cargar publicaciones del usuario
+        function loadUserPosts(userId) {
+            onValue(postsRef, (snapshot) => {
+                const posts = [];
+                snapshot.forEach((childSnapshot) => {
+                    const post = childSnapshot.val();
+                    if (post.authorId === userId) {
+                        post.id = childSnapshot.key;
+                        posts.push(post);
+                    }
+                });
+                
+                // Ordenar por timestamp (más reciente primero)
+                posts.sort((a, b) => b.timestamp - a.timestamp);
+                
+                displayPosts(posts);
+            });
+        }
+
+        // Función para mostrar publicaciones
+        function displayPosts(posts) {
+            const postsContainer = document.getElementById('userPosts');
+            postsContainer.innerHTML = '';
+            
+            if (posts.length === 0) {
+                postsContainer.innerHTML = '<p class="text-center text-gray-500 py-8">No hay publicaciones aún.</p>';
+                return;
+            }
+            
+            posts.forEach(post => {
+                const postElement = createPostElement(post);
+                postsContainer.appendChild(postElement);
+            });
+        }
+
+        // Función para crear elemento de publicación
+        function createPostElement(post) {
+            const postDiv = document.createElement('div');
+            postDiv.classList.add('post-card', 'p-4', 'mb-4');
+            
+            // Formatear fecha
+            const postDate = new Date(post.timestamp);
+            const formattedDate = `${postDate.toLocaleDateString()} ${postDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
+            
+            let mediaHtml = '';
+            if (post.mediaUrl) {
+                if (post.mediaType === 'image') {
+                    mediaHtml = `<img src="${post.mediaUrl}" alt="Publicación" class="w-full h-auto rounded-lg mt-3">`;
+                } else if (post.mediaType === 'video') {
+                    mediaHtml = `
+                        <video class="w-full h-auto rounded-lg mt-3" controls>
+                            <source src="${post.mediaUrl}" type="video/mp4">
+                            Tu navegador no soporta el elemento de video.
+                        </video>
+                    `;
+                }
+            }
+            
+            // Verificar si el usuario actual ha dado like
+            const isLiked = post.likedBy && currentUser && post.likedBy[currentUser.uid];
+            
+            postDiv.innerHTML = `
+                <div class="flex items-center mb-4">
+                    <img src="${post.authorAvatar || 'https://via.placeholder.com/40'}" alt="Avatar" class="w-8 h-8 rounded-full object-cover">
+                    <div class="ml-3">
+                        <div class="font-semibold">${post.authorName}</div>
+                        <div class="text-xs text-gray-500">${formattedDate}</div>
+                    </div>
+                </div>
+                
+                <p class="mb-3">${post.text}</p>
+                
+                ${mediaHtml}
+                
+                <div class="flex justify-between items-center mt-4 pt-3 border-t border-gray-700">
+                    <button class="action-button like-btn ${isLiked ? 'text-blue-500' : 'text-gray-500'}">
+                        <i class="fas fa-heart"></i>
+                        <span class="text-xs">${post.likes || 0}</span>
+                    </button>
+                    
+                    <button class="action-button text-gray-500">
+                        <i class="fas fa-comment"></i>
+                        <span class="text-xs">${post.comments ? Object.keys(post.comments).length : 0}</span>
+                    </button>
+                    
+                    <button class="action-button text-gray-500">
+                        <i class="fas fa-share"></i>
+                        <span class="text-xs">Compartir</span>
+                    </button>
+                </div>
+            `;
+            
+            return postDiv;
+        }
+
+        // Función para alternar entre temas
+        function toggleTheme(theme) {
+            if (theme === 'light') {
+                document.documentElement.setAttribute('data-theme', 'light');
+                document.getElementById('lightThemeOption').classList.add('active');
+                document.getElementById('darkThemeOption').classList.remove('active');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                document.getElementById('darkThemeOption').classList.add('active');
+                document.getElementById('lightThemeOption').classList.remove('active');
+            }
+            localStorage.setItem('theme', theme);
+        }
+
+        // Función para cerrar sesión
+        function logout() {
+            signOut(auth)
+                .then(() => {
+                    window.location.href = 'login.html';
+                })
+                .catch((error) => {
+                    console.error('Error al cerrar sesión:', error);
+                });
+        }
+
+        // Hacer funciones globales para que estén disponibles en los eventos onclick
+        window.toggleTheme = toggleTheme;
+        window.logout = logout;
+    </script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Selector de tema -->
+    <div class="theme-toggle">
+        <div id="darkThemeOption" class="theme-option active" onclick="toggleTheme('dark')">Oscuro</div>
+        <div id="lightThemeOption" class="theme-option" onclick="toggleTheme('light')">Claro</div>
+    </div>
+    
+    <!-- Cabecera -->
+    <header class="sticky top-0 z-50 bg-gray-900 border-b border-gray-800 py-4 px-4 flex justify-between items-center">
+        <button onclick="window.history.back()" class="text-gray-400 hover:text-white">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+        <h1 class="text-xl font-bold gradient-text">Mi Perfil</h1>
+        <button onclick="logout()" class="text-gray-400 hover:text-white">
+            <i class="fas fa-sign-out-alt"></i>
+        </button>
+    </header>
+    
+    <!-- Perfil -->
+    <div class="profile-header">
+        <img id="profileAvatar" src="https://via.placeholder.com/100" alt="Avatar" class="profile-avatar">
+        <h2 id="profileName" class="text-xl font-bold">Usuario</h2>
+        <p id="profileBio" class="text-gray-500 mt-1">Sin biografía</p>
+    </div>
+    
+    <div class="profile-stats">
+        <div class="stat-item">
+            <div id="postCount" class="stat-value">0</div>
+            <div class="stat-label">Publicaciones</div>
+        </div>
+        <div class="stat-item">
+            <div id="followerCount" class="stat-value">0</div>
+            <div class="stat-label">Seguidores</div>
+        </div>
+        <div class="stat-item">
+            <div id="followingCount" class="stat-value">0</div>
+            <div class="stat-label">Siguiendo</div>
+        </div>
+    </div>
+    
+    <div class="profile-actions">
+        <button class="modern-button flex-1">Editar perfil</button>
+        <button class="modern-button flex-1">Compartir</button>
+    </div>
+    
+    <!-- Publicaciones del usuario -->
+    <div class="p-4">
+        <h3 class="font-semibold mb-4">Mis Publicaciones</h3>
+        <div id="userPosts">
+            <!-- Las publicaciones del usuario se cargarán aquí -->
+        </div>
+    </div>
+    
+    <!-- Barra de navegación inferior -->
+    <nav class="bottom-nav py-3 px-6 flex justify-around items-center">
+        <div class="nav-action-button" onclick="window.location.href = 'index.html'">
+            <div class="icon-container">
+                <i class="fas fa-home"></i>
+            </div>
+            <div class="label">Inicio</div>
+        </div>
+        
+        <div class="nav-action-button" onclick="window.location.href = 'search.html'">
+            <div class="icon-container">
+                <i class="fas fa-search"></i>
+            </div>
+            <div class="label">Buscar</div>
+        </div>
+        
+        <div class="nav-action-button" onclick="window.location.href = 'notifications.html'">
+            <div class="icon-container">
+                <i class="fas fa-bell"></i>
+            </div>
+            <div class="label">Notificaciones</div>
+        </div>
+        
+        <div class="nav-action-button active" onclick="window.location.href = 'perfil.html'">
+            <div class="icon-container">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="label">Perfil</div>
+        </div>
+    </nav>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Nivor Social</title>
+    <!-- Tailwind CSS v3.x vía CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Iconos de FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #121212;
+            --secondary: #1e1e1e;
+            --accent: #00b7ff;
+            --text-primary: #ffffff;
+            --text-secondary: #a8a8a8;
+            --card-bg: #1a1a1a;
+            --border-color: #2f2f2f;
+        }
+        
+        :root[data-theme="light"] {
+            --primary: #ffffff;
+            --secondary: #f8f9fa;
+            --accent: #00b7ff;
+            --text-primary: #121212;
+            --text-secondary: #5e5e5e;
+            --card-bg: #f1f1f1;
+            --border-color: #e0e0e0;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(45deg, var(--accent), #00b7ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Inputs modernos */
+        .modern-input {
+            background: var(--secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 12px;
+            padding: 14px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .modern-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(255, 0, 80, 0.2);
+        }
+        
+        /* Botones con efecto moderno */
+        .modern-button {
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            border: none;
+            border-radius: 30px;
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(255, 0, 80, 0.3);
+            width: 100%;
+        }
+        
+        .modern-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 0, 80, 0.4);
+        }
+        
+        /* Estilos para login */
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .login-card {
+            background: var(--secondary);
+            padding: 30px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .error-message {
+            color: var(--accent);
+            margin-top: 10px;
+            font-size: 14px;
+        }
+    </style>
+    <!-- Firebase App (el core de Firebase) -->
+    <script type="module">
+        // Importar funciones de Firebase
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+
+        // Tu configuración de Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyCgQCQldNnrgdTPjG-Ev8IQJQDQvtcLpBk",
+            authDomain: "socialnivor.firebaseapp.com",
+            projectId: "socialnivor",
+            storageBucket: "socialnivor.firebasestorage.app",
+            messagingSenderId: "849800633649",
+            appId: "1:849800633649:web:208ee881f92b2b2c8ae410",
+            measurementId: "G-SC32HLZ66V"
+        };
+
+        // Inicializar Firebase
+        const app = initializeApp(firebaseConfig);
+        // Inicializar Authentication
+        const auth = getAuth(app);
+
+        // Función para iniciar sesión
+        function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorMessage = document.getElementById('errorMessage');
+            
+            if (!email || !password) {
+                errorMessage.textContent = 'Por favor, completa todos los campos.';
+                return;
+            }
+            
+            signInWithEmailAndPassword(auth, email, password)
+                .then((userCredential) => {
+                    // Inicio de sesión exitoso
+                    window.location.href = 'index.html';
+                })
+                .catch((error) => {
+                    // Manejar errores
+                    const errorCode = error.code;
+                    
+                    if (errorCode === 'auth/invalid-email') {
+                        errorMessage.textContent = 'El formato del correo electrónico no es válido.';
+                    } else if (errorCode === 'auth/user-disabled') {
+                        errorMessage.textContent = 'Este usuario ha sido deshabilitado.';
+                    } else if (errorCode === 'auth/user-not-found') {
+                        errorMessage.textContent = 'No existe una cuenta con este correo electrónico.';
+                    } else if (errorCode === 'auth/wrong-password') {
+                        errorMessage.textContent = 'La contraseña es incorrecta.';
+                    } else {
+                        errorMessage.textContent = 'Error al iniciar sesión. Intenta de nuevo.';
+                    }
+                });
+        }
+
+        // Redirigir a registro
+        function goToRegister() {
+            window.location.href = 'register.html';
+        }
+
+        // Hacer funciones globales
+        window.login = login;
+        window.goToRegister = goToRegister;
+    </script>
+</head>
+<body>
+    <div class="login-container">
+        <div class="mb-8">
+            <h1 class="text-4xl font-bold gradient-text mb-2">Nivor Social</h1>
+            <p class="text-gray-500">Conectando mentes alrededor del mundo</p>
+        </div>
+        
+        <div class="login-card">
+            <h2 class="text-2xl font-bold mb-6">Iniciar Sesión</h2>
+            
+            <div class="mb-4">
+                <input type="email" id="email" class="modern-input" placeholder="Correo electrónico" required>
+            </div>
+            
+            <div class="mb-6">
+                <input type="password" id="password" class="modern-input" placeholder="Contraseña" required>
+            </div>
+            
+            <p id="errorMessage" class="error-message mb-4"></p>
+            
+            <button class="modern-button mb-4" onclick="login()">
+                Iniciar Sesión
+            </button>
+            
+            <p class="text-gray-500">
+                ¿No tienes una cuenta? 
+                <a href="javascript:void(0)" onclick="goToRegister()" class="text-blue-500 hover:underline">Regístrate</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>
